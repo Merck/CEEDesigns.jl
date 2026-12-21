@@ -155,7 +155,7 @@ plots = [
             guidefontsize = 10,
             legendfontsize = 8,
             titlefontsize = 10,
-            annotationfontsize = 8,
+            annotationfontsize = 7,
         )
         plot!(p; title = "$(scenario_names[i]), kpuu = $(round(kpuu; digits = 3))")
         p
@@ -182,5 +182,5 @@ frequency_bar = scatter(
 )
 
 layout = @layout [grid(2, 2) c{0.12w}]
-figure = plot(plots..., frequency_bar; layout, size = (903, 680))
+figure = plot(plots..., frequency_bar; layout, size = (800, 600))
 savefig(figure, joinpath(@__DIR__, "conditional_uncertainty.png"))
