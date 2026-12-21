@@ -132,9 +132,9 @@ function _compute_dispersion(df_copy::DataFrame)
 end
 
 """
-    plot_ensemble_pareto(df::DataFrame, tau::Float64; show_annotations::Bool=true, normalization::Symbol=:global)
+    plot_ensemble_pareto(df::DataFrame, tau::Float64; show_annotations::Bool=true, normalization::Symbol=:global, kwargs...)
 
-Create Pareto front visualization for ensemble results with viridis color scheme and horizontal dispersion.
+Create Pareto front visualization for ensemble results with frequency color mapping and horizontal dispersion.
 
 # Arguments
 
@@ -143,6 +143,9 @@ Create Pareto front visualization for ensemble results with viridis color scheme
   - `tau::Float64`: Belief threshold value for labeling
   - `show_annotations::Bool`: Whether to show action set annotations (default: true)
   - `normalization::Symbol`: Normalization method for frequencies (default: :global)
+  - `annotationfontsize::Real`: Font size for action-set annotations (default: 7)
+  - `mlasp_line`: Plots.jl line style for the MLASP path
+  - `kwargs...`: Plots.jl attributes for the scatter plot; provided values override defaults.
 
       + `:global` - Normalize by max frequency across all points (recommended)
       + `:per_threshold` - Normalize within each threshold (can be misleading)
@@ -152,7 +155,7 @@ Create Pareto front visualization for ensemble results with viridis color scheme
 
   - Scatter plot showing Pareto front with:
 
-      + Points with uniform size, colored by probability using viridis scheme
+      + Points sized and colored by frequency using a Plots.jl color scheme
       + Horizontal dispersion to show distinct action sets per threshold
       + Count annotations showing number of action sets per threshold
       + MLASP (Maximum Likelihood Action Sets Path) in red
@@ -160,7 +163,7 @@ Create Pareto front visualization for ensemble results with viridis color scheme
 
 # Notes
 
-  - Uses viridis color scheme for better perceptual uniformity and accessibility
+  - The color scheme can be selected with Plots.jl's `color` attribute
   - Horizontal spread indicates number of distinct action sets at each threshold
   - Global normalization is recommended as it preserves relative frequencies across thresholds
 """
@@ -169,6 +172,9 @@ function plot_ensemble_pareto(
         tau::Float64;
         show_annotations::Bool = true,
         normalization::Symbol = :global,
+        annotationfontsize::Real = 7,
+        mlasp_line = (:dashdot, :red, 2.5),
+        kwargs...,
     )
     # Guard against empty input. Several downstream calls (e.g.
     # `maximum(values(threshold_counts))`, `maximum(df_copy.Average_Cost)`)
@@ -349,6 +355,13 @@ function plot_ensemble_pareto(
 
     # Create tick positions and ensure they're nicely formatted
     xticks_pos = collect(xtick_start:xtick_interval:xtick_end)
+    if length(xticks_pos) < 2
+        if isapprox(x_min_scaled, x_max_scaled)
+            xticks_pos = [x_min_scaled - 0.5, x_max_scaled + 0.5]
+        else
+            xticks_pos = [x_min_scaled, x_max_scaled]
+        end
+    end
 
     # Format tick labels to remove unnecessary decimals
     xtick_labels = String[]
@@ -356,43 +369,48 @@ function plot_ensemble_pareto(
         if tick == floor(tick)
             push!(xtick_labels, string(Int(tick)))
         else
-            push!(xtick_labels, string(tick))
+            push!(xtick_labels, string(round(tick; digits = 2)))
         end
     end
 
     # First create the scatter plot with a square aspect ratio
-    p = scatter(
-        x_coords_scaled,
-        df_copy.Threshold;
-        markersize = marker_sizes,
-        marker_z = norm_frequencies,      # Normal frequencies
-        color = :cividis,                 # Cividis: blue=low prob, yellow=high prob
-        colorbar_title = colorbar_label,
-        colorbar_titlefontsize = 10,     # Larger font for colorbar title
-        clims = (0, 1),                   # Ensure consistent color scale
-        markerstrokecolor = :white,
-        markerstrokewidth = 0.3,
-        alpha = 0.9,
-        label = "",
-        xlabel = x_label_text,
-        ylabel = "State Uncertainty",
-        title = title_text,
-        xticks = (xticks_pos, xtick_labels),  # Custom tick positions and labels
-        yticks = (0:0.1:1, 0:0.1:1),  # Y-axis from 0 to 1 with 0.1 intervals
-        ylims = (-0.05, 1.05),          # Set y-axis limits explicitly with small padding
-        titlefontsize = 16,              # Title should be largest
-        guidefontsize = 13,              # Axis labels smaller than title
-        tickfontsize = 11,               # Tick labels smaller than axis labels
-        legendfontsize = 11,             # Legend same as ticks
-        grid = (:y, :gray, :dash, 0.3),  # Grid only on y-axis
-        aspect_ratio = :auto,            # Let Plots determine aspect ratio
-        size = (700, 700),               # Square figure size
-        right_margin = 20Plots.mm,       # Standard margin for colorbar only
-        left_margin = 5Plots.mm,         # Reduced left margin
-        bottom_margin = 7Plots.mm,       # Extra margin for x-axis label with scale
-        dpi = 300,
-        colorbar = :right,
-    )               # Explicitly place colorbar on right
+    plot_options = merge(
+        (;
+            markersize = marker_sizes,
+            marker_z = norm_frequencies,      # Normal frequencies
+            color = :cividis,
+            colorbar_title = colorbar_label,
+            colorbar_titlefontsize = 10,     # Larger font for colorbar title
+            clims = (0, 1),                   # Ensure consistent color scale
+            markerstrokecolor = :white,
+            markerstrokewidth = 0.3,
+            alpha = 0.9,
+            label = "",
+            legend = :topright,
+            foreground_color_legend = nothing,
+            background_color_legend = nothing,
+            xlabel = x_label_text,
+            ylabel = "State Uncertainty",
+            title = title_text,
+            xticks = (xticks_pos, xtick_labels),  # Custom tick positions and labels
+            yticks = (0:0.1:1, 0:0.1:1),  # Y-axis from 0 to 1 with 0.1 intervals
+            ylims = (-0.05, 1.05),          # Set y-axis limits explicitly with small padding
+            titlefontsize = 16,              # Title should be largest
+            guidefontsize = 13,              # Axis labels smaller than title
+            tickfontsize = 11,               # Tick labels smaller than axis labels
+            legendfontsize = 11,             # Legend same as ticks
+            grid = (:y, :gray, :dash, 0.3),  # Grid only on y-axis
+            aspect_ratio = :auto,            # Let Plots determine aspect ratio
+            size = (700, 700),               # Square figure size
+            right_margin = 20Plots.mm,       # Standard margin for colorbar only
+            left_margin = 5Plots.mm,         # Reduced left margin
+            bottom_margin = 7Plots.mm,       # Extra margin for x-axis label with scale
+            dpi = 300,
+            colorbar = :right,
+        ),
+        (; kwargs...),
+    )
+    p = scatter(x_coords_scaled, df_copy.Threshold; plot_options...)
 
     # Add subtle horizontal bands for visual grouping (optional, very subtle)
     # These help visually separate different uncertainty levels
@@ -468,13 +486,10 @@ function plot_ensemble_pareto(
             p,
             mlasp_x_sorted,
             mlasp_y_sorted;
-            line = (:dashdot, :red, 2.5),  # Dash-dot line for MLASP path
+            line = mlasp_line,
             marker = false,  # No markers - let the line go through scatter points
             label = "MLASP",  # Simplified label
-            legend = :topright,  # Move to top-right corner
-            foreground_color_legend = nothing,  # Remove legend box
-            background_color_legend = nothing,
-        )   # Transparent legend background
+        )
     end
 
     # N_i annotations have been removed per user request
@@ -627,7 +642,12 @@ function plot_ensemble_pareto(
                 )
 
                 # Add annotation text with appropriate alignment based on position
-                annotate!(p, ann.x, ann.y, text(ann.label, 7, ann.alignment, :darkblue))  # Dynamic alignment
+                annotate!(
+                    p,
+                    ann.x,
+                    ann.y,
+                    text(ann.label, annotationfontsize, ann.alignment, :darkblue),
+                )
             end
         end
     end
