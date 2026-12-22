@@ -16,7 +16,7 @@ A decision-making framework for the cost-efficient design of experiments, balanc
 
 ## Installation
 
-To install CEEDesigns.jl, use the Julia's [package manager](https://docs.julialang.org/en/v1/stdlib/Pkg/):
+To install CEEDesigns.jl, please use Julia's [package manager](https://docs.julialang.org/en/v1/stdlib/Pkg/):
 
 ```julia
 using Pkg
