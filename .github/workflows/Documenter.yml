@@ -10,6 +10,8 @@ jobs:
     permissions:
       contents: write
     runs-on: ubuntu-latest
+    env:
+      JULIA_NUM_THREADS: '4'
     steps:
       - uses: actions/checkout@v3
       - uses: julia-actions/setup-julia@latest

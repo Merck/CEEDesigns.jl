@@ -14,6 +14,15 @@ A decision-making framework for the cost-efficient design of experiments, balanc
   <tr><td><em>Pareto front of experimental designs: each point is a set of experiments lying on the optimal tradeoff between information gain and incurred costs.</em></td></tr>
 </table>
 
+## Installation
+
+To install CEEDesigns.jl, please use Julia's [package manager](https://docs.julialang.org/en/v1/stdlib/Pkg/):
+
+```julia
+using Pkg
+Pkg.add("CEEDesigns")
+```
+
 ### Static experimental designs
 Here we assume that the same experimental design will be used for a population of entities, hence the word "static".
 
