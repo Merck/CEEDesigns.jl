@@ -92,3 +92,27 @@ end
     )
     @test_throws ArgumentError plot_ensemble_pareto(empty_df, 0.5)
 end
+
+@testset "plot_ensemble_pareto forwards plot attributes" begin
+    df = DataFrame(;
+        Threshold = [0.25, 0.5],
+        Action_Set = ["A", "B"],
+        Average_Cost = [1.0, 2.0],
+        Frequency = [2, 1],
+    )
+    plot = plot_ensemble_pareto(
+        df,
+        0.5;
+        annotationfontsize = 8,
+        title = "Custom title",
+        xlabel = "Experimental cost",
+        size = (600, 400),
+    )
+
+    @test plot.subplots[1].attr[:title] == "Custom title"
+    @test plot.attr[:size] == (600, 400)
+    @test all(
+        annotation[3].font.pointsize == 8 for
+            annotation in plot.subplots[1].attr[:annotations]
+    )
+end

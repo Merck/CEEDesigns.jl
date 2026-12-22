@@ -11,8 +11,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        julia_version: ['1.10', '1.12']
-        os: [ubuntu-latest]
+        julia_version: ['1.10', '1.13']
+        os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v3
       - name: "Set up Julia"
