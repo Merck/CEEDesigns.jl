@@ -15,7 +15,7 @@ using Random: seed!
 gr()
 
 data = CSV.File(joinpath(@__DIR__, "..", "..", "tutorials", "data", "glioma_grading.csv")) |>
-       DataFrame
+    DataFrame
 features_clinical = ["Age_at_diagnosis", "Gender", "Race"]
 features_mutation = ["IDH1", "TP53", "ATRX", "PTEN", "EGFR", "CIC", "MUC16"]
 target = "Grade"
@@ -57,7 +57,7 @@ function predict_feature(labels; positive_label, negative_label, sensitivity, sp
             predictions[i] = rand() < (1 - specificity) ? positive_label : negative_label
         end
     end
-    predictions
+    return predictions
 end
 
 sensitivity = 0.73

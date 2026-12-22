@@ -16,7 +16,7 @@ seed!(1)
 gr()
 
 data = CSV.File(joinpath(@__DIR__, "..", "..", "tutorials", "data", "cns_assays.csv")) |>
-       DataFrame
+    DataFrame
 
 in_silico = ["1uM_PgP_qsar", "100_nM_Mouse_BCRP_qsar", "qsar_mrt"]
 physical = [
