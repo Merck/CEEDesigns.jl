@@ -1,7 +1,7 @@
 name = "CEEDesigns"
 uuid = "e939450b-799e-4198-a5f5-3f2f7fb1c671"
-authors = ["Jan Bíma", "Tianchi Chen", "Kamala Dadashova", "Gwenyth Jones", "Otto Ritter", "Sean L. Wu", "Xiang Yu"]
 version = "0.3.9"
+authors = ["Jan Bíma", "Tianchi Chen", "Kamala Dadashova", "Gwenyth Jones", "Otto Ritter", "Sean L. Wu", "Xiang Yu"]
 
 [deps]
 Combinatorics = "861a8166-3701-5b0c-9a16-15d98fcdc6aa"
@@ -26,7 +26,7 @@ LinearAlgebra = "1.9"
 MCTS = "0.5"
 MLJ = "0.20"
 POMDPTools = "0.1"
-POMDPs = "0.9"
+POMDPs = "0.9, 1"
 Plots = "1.39"
 Random = "1.9"
 ScientificTypes = "3.0"
